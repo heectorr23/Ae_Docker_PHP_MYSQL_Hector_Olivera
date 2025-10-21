@@ -1,0 +1,12 @@
+# Ignorar archivos innecesarios en el contexto de Docker
+.git
+.gitignore
+.dockerignore
+docker-compose.yml
+README.md
+DOCUMENTACION.md
+*.md
+setup.sh
+setup.ps1
+.vscode
+.idea

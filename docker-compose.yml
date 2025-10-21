@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # Servicio de base de datos MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_ho
+    environment:
+      MYSQL_ROOT_PASSWORD: super-secret-password
+      MYSQL_DATABASE: ej_login
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Servicio web Apache con PHP
+  web:
+    build: .
+    container_name: apache_ho
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./:/var/www/html/
+      - ./docs:/var/www/docs
+      - ./apache-config/app-ho.conf:/etc/apache2/sites-available/app-ho.conf
+      - ./apache-config/docs-ho.conf:/etc/apache2/sites-available/docs-ho.conf
+      - ./apache-config/ssl:/etc/apache2/ssl
+      - ./apache-config/auth:/etc/apache2/auth
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - app_network
+    environment:
+      - APACHE_RUN_USER=www-data
+      - APACHE_RUN_GROUP=www-data
+
+volumes:
+  mysql_data:
+
+networks:
+  app_network:
+    driver: bridge

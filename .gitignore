@@ -1,0 +1,8 @@
+# Archivos sensibles
+apache-config/ssl/*.key
+apache-config/ssl/*.crt
+apache-config/auth/.htpasswd
+
+# Archivos de Docker
+.env
+docker-compose.override.yml

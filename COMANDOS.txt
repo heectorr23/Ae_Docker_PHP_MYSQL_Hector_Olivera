@@ -1,0 +1,52 @@
+# EJECUTAR ESTOS COMANDOS EN GIT BASH O POWERSHELL
+
+# ============================================
+# OPCIÓN 1: Git Bash (Recomendado)
+# ============================================
+# Si tienes Git instalado, abre Git Bash en esta carpeta y ejecuta:
+
+bash setup.sh
+
+# ============================================
+# OPCIÓN 2: PowerShell con Git OpenSSL
+# ============================================
+# Si Git está instalado en la ruta por defecto:
+
+& "C:\Program Files\Git\usr\bin\openssl.exe" req -x509 -nodes -days 365 -newkey rsa:2048 -keyout "apache-config\ssl\app-ho.key" -out "apache-config\ssl\app-ho.crt" -subj "/C=ES/ST=Madrid/L=Madrid/O=Empresa_HO/OU=IT Department/CN=app-ho.local/emailAddress=empresa_ho@somewhere.com"
+
+$password = "1234"
+$hash = & "C:\Program Files\Git\usr\bin\openssl.exe" passwd -apr1 $password
+"ae_ho:$hash" | Out-File -FilePath "apache-config\auth\.htpasswd" -Encoding ASCII -NoNewline
+
+# ============================================
+# OPCIÓN 3: Docker (Sin necesidad de Git)
+# ============================================
+
+# Generar certificado SSL
+docker run --rm -v ${PWD}/apache-config/ssl:/certs alpine/openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /certs/app-ho.key -out /certs/app-ho.crt -subj "/C=ES/ST=Madrid/L=Madrid/O=Empresa_HO/OU=IT Department/CN=app-ho.local/emailAddress=empresa_ho@somewhere.com"
+
+# Generar archivo .htpasswd
+docker run --rm -v ${PWD}/apache-config/auth:/auth httpd:2.4-alpine htpasswd -cBb /auth/.htpasswd ae_ho 1234
+
+# ============================================
+# DESPUÉS DE GENERAR LOS ARCHIVOS:
+# ============================================
+
+# 1. Modificar archivo hosts (como administrador):
+#    C:\Windows\System32\drivers\etc\hosts
+#    Añadir: 127.0.0.1    app-ho.local
+
+# 2. Construir e iniciar:
+docker-compose build
+docker-compose up -d
+
+# 3. Ver logs:
+docker-compose logs -f
+
+# 4. Inicializar BD (primera vez):
+#    Acceder a: https://app-ho.local/configuracion.php
+#    Usuario: ae_ho
+#    Contraseña: 1234
+
+# 5. Usar la aplicación:
+#    https://app-ho.local
